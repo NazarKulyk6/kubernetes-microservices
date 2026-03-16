@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: service-test
+  namespace: devops-microservices
+spec:
+  template:
+    spec:
+      containers:
+      - name: test
+        image: curlimages/curl:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          echo "🧪 Testing microservices..."
+          echo ""
+          echo "1️⃣ Frontend health:"
+          curl -s http://frontend-service:80/health || echo "❌ Failed"
+          echo ""
+          echo "2️⃣ Backend health:"
+          curl -s http://backend-service:8080/health || echo "❌ Failed"
+          echo ""
+          echo "3️⃣ Backend API:"
+          curl -s http://backend-service:8080/api/users || echo "❌ Failed"
+          echo ""
+          echo "4️⃣ Frontend API proxy:"
+          curl -s http://frontend-service:80/api/data || echo "❌ Failed"
+          echo ""
+          echo "✨ Testing completed!"
+      restartPolicy: Never
+  backoffLimit: 1
